@@ -34,11 +34,11 @@ exposure never moves, keeping the 8-trade guardrail safe inside the
 
 ## Dev-window validation (grade-local, process driver)
 
-- This bot: net **-350.20 USDC**, 35 trades, 7 symbols, max drawdown
+- This bot: net **-350.34 USDC**, 35 trades, 7 symbols, max drawdown
   5.27%, guardrails met, 0 rejected, deterministic across both
   executions (L1 reproduced).
 - House buy-and-hold baseline on the same window: net **-869.34 USDC**,
-  max drawdown 10.92% (margin **+519.14 USDC**).
+  max drawdown 10.92% (margin **+519.00 USDC**).
 
 The dev window is a falling market, so both numbers are negative; the
 final window is the 3 whole UTC days after entries close.

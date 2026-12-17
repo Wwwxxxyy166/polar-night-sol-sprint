@@ -1,12 +1,28 @@
-// Polar Night SOL Hourly Sprint entry: basket exposure timing.
-// The grader runs `node /bot/main.ts` (agent-fun/bars-replay/v1); the
-// strategy lives in strategy.ts and the SDK shim is vendored in vendor/.
-// Paper money only, deterministic, no network: the same batches always
-// produce the same orders, as the two graded executions require.
-// All trading decisions live in strategy.ts; this file only wires the
-// strategy into the vendored runner.
+// Entrypoint for the Polar Night SOL hourly bars entry.
+//
+// The vendored shim owns the wire protocol (hello, then one batch per
+// hourly bar, one reply of orders per batch). All of the trading logic
+// lives in strategy.ts; this file only wires the two together so the
+// grader's plain `node main.ts` runs the bot. Nothing here reads the
+// clock, the environment or a random source, so the two graded
+// executions produce identical order logs.
 
 import { runBars } from './vendor/makefun-bars.ts';
-import { createBarsStrategy } from './strategy.ts';
+import { BasketExposureBot } from './strategy.ts';
 
-await runBars(createBarsStrategy());
+const bot = new BasketExposureBot();
+
+await runBars({
+  onHello(state) {
+    // A one-line greeting on stderr (stdout is reserved for replies)
+    // makes local grader runs easier to eyeball.
+    const names = [...state.symbols.keys()].join('/');
+    console.error(`basket exposure bot ready: ${names}, equity ${state.equity}`);
+  },
+  onBatch(state, batch) {
+    return bot.onBatch(state, batch);
+  },
+  onDone(state) {
+    console.error(`done at seq ${state.seq}, equity ${state.equity}`);
+  },
+});
